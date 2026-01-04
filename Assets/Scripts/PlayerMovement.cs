@@ -4,7 +4,7 @@ using UnityEngine.Serialization;
 public class PlayerMovement : MonoBehaviour
 {
     [Header("Movement")]
-    [SerializeField] private float walkSpeed = 3f;
+    [SerializeField] private float walkSpeed = 6f;
     
     [Header("Rotation")]
     [SerializeField] private float mouseSensitivity = 4.0f;

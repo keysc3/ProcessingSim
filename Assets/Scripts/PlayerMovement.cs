@@ -19,6 +19,8 @@ public class PlayerMovement : MonoBehaviour
     {
         _mainCamera = Camera.main;
         _characterController = GetComponent<CharacterController>();
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
     }
 
     // Update is called once per frame

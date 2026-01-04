@@ -38,9 +38,11 @@ public class PlayerMovement : MonoBehaviour
 
     private void HandleMovement()
     {
+        // Get input direction and apply speed.
         float vertical = Input.GetAxis("Vertical") * walkSpeed;
         float horizontal = Input.GetAxis("Horizontal") * walkSpeed;
         
+        // Apply movement with reference to the direction the player is facing.
         Vector3 horizontalMovement = new Vector3(horizontal, 0.0f, vertical);
         horizontalMovement = transform.rotation * horizontalMovement;
         
@@ -54,9 +56,11 @@ public class PlayerMovement : MonoBehaviour
 
     private void HandleRotation()
     {
+        // Left/Right
         float xRot = Input.GetAxis("Mouse X") * mouseSensitivity;
         transform.Rotate(0, xRot, 0);
         
+        // Up/Down
         _yRot -= Input.GetAxis("Mouse Y") * mouseSensitivity;
         _yRot = Mathf.Clamp(_yRot, -lookRange, lookRange);
         _mainCamera.transform.localRotation = Quaternion.Euler(_yRot, 0, 0);
@@ -66,6 +70,7 @@ public class PlayerMovement : MonoBehaviour
     {
         if (_characterController.isGrounded)
         {
+            // Keep player grounded.
             _currentMovement.y = -0.5f;
             if (Input.GetKeyDown(_jumpKey))
             {

@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 public class ApparelBox : MonoBehaviour, IInteractable
 {
     public Material Material { get; set; }
-    public GameObject player;
+    
     private Rigidbody _rb;
     
     void Awake()
@@ -24,7 +24,7 @@ public class ApparelBox : MonoBehaviour, IInteractable
         
     }
 
-    public void Interact()
+    public void Selected(GameObject player)
     {
         _rb.isKinematic = true;
         transform.SetParent(player.transform);
@@ -36,5 +36,15 @@ public class ApparelBox : MonoBehaviour, IInteractable
     {
         transform.parent = null;
         _rb.isKinematic = false;
+    }
+
+    public void Highlight()
+    {
+        Material.EnableKeyword("_EMISSION");
+    }
+    
+    public void Unhighlight()
+    {
+        Material.DisableKeyword("_EMISSION");
     }
 }

@@ -2,7 +2,9 @@ using UnityEngine;
 
 public interface IInteractable
 {
-    void Interact();
+    void Selected(GameObject player);
     void Deselect();
     Material Material { get; set; }
+    void Highlight();
+    void Unhighlight();
 }

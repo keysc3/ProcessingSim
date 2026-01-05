@@ -40,7 +40,7 @@ public class ObjectClick : MonoBehaviour
                     if (_selectedObject == null)
                     {   
                         _selectedObject = _hitObject;
-                        _selectedObject.Interact();
+                        _selectedObject.Selected(gameObject);
                         _selectedThisFrame = true;
                     }
                 }
@@ -69,12 +69,12 @@ public class ObjectClick : MonoBehaviour
 
     private void HighLightObject(IInteractable interactable)
     {
-        interactable.Material.EnableKeyword("_EMISSION");
+        interactable.Highlight();
     }
 
     private void UnhighlightObject(IInteractable interactable)
     {
-        interactable.Material.DisableKeyword("_EMISSION"); 
+        interactable.Unhighlight();
     }
 
     private void NoInteractableObjectHit()

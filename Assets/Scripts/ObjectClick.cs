@@ -1,3 +1,4 @@
+using NUnit.Framework.Constraints;
 using UnityEngine;
 
 public class ObjectClick : MonoBehaviour
@@ -6,6 +7,8 @@ public class ObjectClick : MonoBehaviour
 
     private IInteractable _hitObject;
     private IInteractable _lastObject;
+    private IInteractable _selectedObject;
+    private bool _selectedThisFrame = false;
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -17,6 +20,7 @@ public class ObjectClick : MonoBehaviour
     void Update()
     {
         CheckForHit();
+        CheckForDeselect();
     }
 
     private void CheckForHit()
@@ -27,10 +31,20 @@ public class ObjectClick : MonoBehaviour
         if (Physics.Raycast(ray, out hit, _maxHighlightDistance))
         {
             _hitObject = hit.collider.GetComponent<IInteractable>();
-            
+
             // Interactable object hit.
-            if (_hitObject != null)
+            if (_hitObject != null && _hitObject != _selectedObject)
             {
+                if (Input.GetMouseButtonDown(0))
+                {
+                    if (_selectedObject == null)
+                    {   
+                        _selectedObject = _hitObject;
+                        _selectedObject.Interact();
+                        _selectedThisFrame = true;
+                    }
+                }
+                
                 if (_hitObject != _lastObject)
                 {
                     if (_lastObject != null)
@@ -70,5 +84,19 @@ public class ObjectClick : MonoBehaviour
             UnhighlightObject(_lastObject);
             _lastObject = null;
         }
+    }
+
+    private void CheckForDeselect()
+    {
+        if (!_selectedThisFrame && _selectedObject != null)
+        {
+            if (Input.GetMouseButtonDown(0))
+            {
+                _selectedObject.Deselect();
+                _selectedObject = null;
+            }
+        }
+
+        _selectedThisFrame = false;
     }
 }

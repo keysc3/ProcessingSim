@@ -1,17 +1,22 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-public class ApparelBox : MonoBehaviour, IInteractable
+public class ApparelBox : MonoBehaviour, IInteractable, IGrabbable
 {
     public Material Material { get; set; }
     
     private Rigidbody _rb;
+    private BoxCollider _boxCollider;
+    private float _maxSnapRange = 5.0f;
+    private Transform _beltPlacement = null;
     
     void Awake()
     {
         Material = GetComponent<Renderer>().material;
         _rb = GetComponent<Rigidbody>();
+        _boxCollider = GetComponent<BoxCollider>();
     }
+    
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -24,18 +29,40 @@ public class ApparelBox : MonoBehaviour, IInteractable
         
     }
 
-    public void Selected(GameObject player)
+    public void Selected(GameObject obj)
+    {
+        
+    }
+
+    public void Deselect()
+    {
+        
+    }
+    
+    public void Grabbed(GameObject player)
     {
         _rb.isKinematic = true;
         transform.SetParent(player.transform);
         transform.localRotation = Quaternion.Euler(Vector3.zero);
         transform.localPosition = new Vector3(0.0f, -0.1f, 0.9f);
+        _boxCollider.enabled = false;
     }
 
-    public void Deselect()
+    public void Dropped()
     {
+        CheckForPlacement();
         transform.parent = null;
-        _rb.isKinematic = false;
+        _boxCollider.enabled = true;
+        
+        if (_beltPlacement != null)
+        {
+            transform.position = new Vector3(_beltPlacement.position.x, _beltPlacement.position.y + transform.localScale.y/2f, _beltPlacement.position.z);
+            transform.rotation = Quaternion.Euler(Vector3.zero);
+        }
+        else
+        {
+            _rb.isKinematic = false;  
+        }
     }
 
     public void Highlight()
@@ -46,5 +73,21 @@ public class ApparelBox : MonoBehaviour, IInteractable
     public void Unhighlight()
     {
         Material.DisableKeyword("_EMISSION");
+    }
+
+    private void CheckForPlacement()
+    {
+        _beltPlacement = null;
+        Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+        RaycastHit hit;
+
+        if (Physics.Raycast(ray, out hit, _maxSnapRange))
+        {
+            GameObject hitObj = hit.collider.gameObject;
+            if (hitObj != null && hitObj.CompareTag("ConveyorPlacement"))
+            {
+                _beltPlacement = hitObj.transform;
+            }
+        }
     }
 }

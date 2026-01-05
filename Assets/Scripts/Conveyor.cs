@@ -3,6 +3,13 @@ using UnityEngine;
 public class Conveyor : MonoBehaviour, IInteractable
 {
     public Material Material { get; set; }
+
+    private Transform _indicator;
+
+    void Awake()
+    {
+        _indicator = transform.GetChild(0);
+    }
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -16,9 +23,9 @@ public class Conveyor : MonoBehaviour, IInteractable
         
     }
 
-    public void Selected(GameObject player)
+    public void Selected(GameObject box)
     {
-
+        
     }
 
     public void Deselect()
@@ -28,12 +35,12 @@ public class Conveyor : MonoBehaviour, IInteractable
 
     public void Highlight()
     {
-        transform.GetChild(0).gameObject.SetActive(true);
+        _indicator.gameObject.SetActive(true);
     }
 
     public void Unhighlight()
     {
-        transform.GetChild(0).gameObject.SetActive(false);
+        _indicator.gameObject.SetActive(false);
     }
     
 }

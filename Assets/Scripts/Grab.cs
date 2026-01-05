@@ -16,6 +16,7 @@ public class Grab : MonoBehaviour
     void Update()
     {
         GrabObject();
+        PlaceObject();
     }
 
     private void GrabObject()
@@ -44,6 +45,14 @@ public class Grab : MonoBehaviour
                 _holdingObject = false;
             }
 
+        }
+    }
+
+    private void PlaceObject()
+    {
+        if (Input.GetMouseButtonDown(0))
+        {
+            
         }
     }
 }

@@ -1,14 +1,11 @@
-using NUnit.Framework.Constraints;
 using UnityEngine;
 
-public class ObjectClick : MonoBehaviour
+public class HighlightController : MonoBehaviour
 {
     private float _maxHighlightDistance = 10f;
 
     private IInteractable _hitObject;
     private IInteractable _lastObject;
-    private IInteractable _selectedObject;
-    private bool _selectedThisFrame = false;
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -19,11 +16,10 @@ public class ObjectClick : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        CheckForHit();
-        CheckForDeselect();
+        CheckForInteractableObject();
     }
-
-    private void CheckForHit()
+    
+    private void CheckForInteractableObject()
     {
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
         RaycastHit hit;
@@ -33,18 +29,8 @@ public class ObjectClick : MonoBehaviour
             _hitObject = hit.collider.GetComponent<IInteractable>();
 
             // Interactable object hit.
-            if (_hitObject != null && _hitObject != _selectedObject)
+            if (_hitObject != null)
             {
-                if (Input.GetMouseButtonDown(0))
-                {
-                    if (_selectedObject == null)
-                    {   
-                        _selectedObject = _hitObject;
-                        _selectedObject.Selected(gameObject);
-                        _selectedThisFrame = true;
-                    }
-                }
-                
                 if (_hitObject != _lastObject)
                 {
                     if (_lastObject != null)
@@ -84,19 +70,5 @@ public class ObjectClick : MonoBehaviour
             UnhighlightObject(_lastObject);
             _lastObject = null;
         }
-    }
-
-    private void CheckForDeselect()
-    {
-        if (!_selectedThisFrame && _selectedObject != null)
-        {
-            if (Input.GetMouseButtonDown(0))
-            {
-                _selectedObject.Deselect();
-                _selectedObject = null;
-            }
-        }
-
-        _selectedThisFrame = false;
     }
 }

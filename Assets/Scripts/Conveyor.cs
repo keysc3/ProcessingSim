@@ -1,9 +1,11 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Conveyor : MonoBehaviour, IInteractable
 {
     public Material Material { get; set; }
 
+    private Dictionary<int, ApparelBoxInfo>  _boxes = new Dictionary<int, ApparelBoxInfo>();
     private Transform _indicator;
 
     void Awake()
@@ -42,5 +44,19 @@ public class Conveyor : MonoBehaviour, IInteractable
     {
         _indicator.gameObject.SetActive(false);
     }
+
+    public bool IsOccupied(int slot)
+    {
+        return _boxes.ContainsKey(slot);
+    }
+
+    public void AddBox(int slot, ApparelBoxInfo info)
+    {
+        _boxes[slot] = info;
+    }
     
+    public void RemoveBox(int slot)
+    {
+        _boxes.Remove(slot);
+    }
 }

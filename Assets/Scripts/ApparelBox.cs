@@ -4,14 +4,17 @@ using UnityEngine.Rendering;
 public class ApparelBox : MonoBehaviour, IInteractable, IGrabbable
 {
     public Material Material { get; set; }
+    public int boxSize;
     
     private Rigidbody _rb;
     private BoxCollider _boxCollider;
     private float _maxSnapRange = 5.0f;
     private Transform _beltPlacement = null;
+    private ApparelBoxInfo _boxInfo;
     
     void Awake()
     {
+        _boxInfo = new ApparelBoxInfo(boxSize);
         Material = GetComponent<Renderer>().material;
         _rb = GetComponent<Rigidbody>();
         _boxCollider = GetComponent<BoxCollider>();
@@ -85,8 +88,18 @@ public class ApparelBox : MonoBehaviour, IInteractable, IGrabbable
         {
             GameObject hitObj = hit.collider.gameObject;
             if (hitObj != null && hitObj.CompareTag("ConveyorPlacement"))
-            {
-                _beltPlacement = hitObj.transform;
+            { 
+                int slot = hitObj.transform.GetSiblingIndex();
+                Conveyor conveyor = hitObj.GetComponent<Conveyor>();
+                if (!conveyor.IsOccupied(slot))
+                {
+                    _beltPlacement = hitObj.transform;
+                    conveyor.AddBox(slot, _boxInfo);
+                }
+                else
+                {
+                    Debug.Log("OCCUPIED");
+                }
             }
         }
     }

@@ -4,7 +4,7 @@ public class Grab : MonoBehaviour
 {
     private float _maxGrabDistance = 5f;
     private IGrabbable _grabbedObject;
-    private bool _holdingObject = false;
+    [SerializeField] private bool _holdingObject = false;
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -63,5 +63,10 @@ public class Grab : MonoBehaviour
         grabbed.SetParent(transform);
         grabbed.localRotation = Quaternion.Euler(Vector3.zero);
         grabbed.localPosition = new Vector3(0.0f, -0.1f, 0.9f);
+    }
+    
+    public bool IsHoldingObject()
+    {
+        return _holdingObject;
     }
 }

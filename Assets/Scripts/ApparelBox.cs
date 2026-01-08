@@ -1,24 +1,21 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-public class ApparelBox : MonoBehaviour, IInteractable, IGrabbable
+public class ApparelBox : GrabbableBehaviour, IInteractable
 {
     public Material Material { get; set; }
     public int boxSize;
     public GameObject apparelPrefab;
     
-    private Rigidbody _rb;
-    private BoxCollider _boxCollider;
-    private float _maxSnapRange = 5.0f;
-    private Transform _beltPlacement = null;
     private ApparelBoxInfo _boxInfo;
     
-    void Awake()
+    new void Awake()
     {
+        base.Awake();
+        ValidPlacementTag = "ConveyorPlacement";
+        MaxSnapRange = 5.0f;
         _boxInfo = new ApparelBoxInfo(boxSize);
         Material = GetComponent<Renderer>().material;
-        _rb = GetComponent<Rigidbody>();
-        _boxCollider = GetComponent<BoxCollider>();
     }
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -35,7 +32,8 @@ public class ApparelBox : MonoBehaviour, IInteractable, IGrabbable
 
     public void Interact(GameObject obj)
     {
-        if (_boxInfo.IsOpen)
+         Grab grabScript = obj.GetComponent<Grab>();
+        if (_boxInfo.IsOpen && !grabScript.IsHoldingObject())
         {
             if (_boxInfo.ApparelItems.Count > 0)
             {
@@ -43,7 +41,7 @@ public class ApparelBox : MonoBehaviour, IInteractable, IGrabbable
                 //Apparel apparel = _boxInfo.ApparelItems.Pop();
                 GameObject apparelObject = Instantiate(apparelPrefab, transform.position, transform.rotation);
                 apparelObject.GetComponent<ApparelBehaviour>().Apparel = _boxInfo.ApparelItems.Pop();
-                obj.GetComponent<Grab>().SetGrabbed(apparelObject.transform);
+                grabScript.SetGrabbed(apparelObject.transform);
                 //GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 //cube.transform.SetParent(obj.transform);
                 //cube.transform.localRotation = Quaternion.Euler(Vector3.zero);
@@ -63,29 +61,36 @@ public class ApparelBox : MonoBehaviour, IInteractable, IGrabbable
         
     }
     
-    public void Grabbed(GameObject player)
+    /*public override void Grabbed(GameObject player)
     {
-        _rb.isKinematic = true;
-        /*transform.SetParent(player.transform);
-        transform.localRotation = Quaternion.Euler(Vector3.zero);
-        transform.localPosition = new Vector3(0.0f, -0.1f, 0.9f);*/
-        _boxCollider.enabled = false;
-    }
+    }*/
 
-    public void Dropped()
+    public override void Dropped()
     {
-        CheckForPlacement();
+        GameObject beltPlacement = CheckForPlacement();
         transform.parent = null;
-        _boxCollider.enabled = true;
+        Collider.enabled = true;
         
-        if (_beltPlacement != null)
+        if (beltPlacement != null)
         {
-            transform.position = new Vector3(_beltPlacement.position.x, _beltPlacement.position.y + transform.localScale.y/2f, _beltPlacement.position.z);
-            transform.rotation = Quaternion.Euler(Vector3.zero);
+            int slot = beltPlacement.transform.GetSiblingIndex();
+            Conveyor conveyor = beltPlacement.GetComponent<Conveyor>();
+            if (!conveyor.IsOccupied(slot))
+            {
+                conveyor.AddBox(slot, _boxInfo);
+                Transform beltPlacementTransform = beltPlacement.transform;
+                transform.position = new Vector3(beltPlacementTransform.position.x, beltPlacementTransform.position.y + transform.localScale.y/2f, beltPlacementTransform.position.z);
+                transform.rotation = Quaternion.Euler(Vector3.zero);
+            }
+            else
+            {
+                Debug.Log("OCCUPIED");
+                Rb.isKinematic = false;  
+            }
         }
         else
         {
-            _rb.isKinematic = false;  
+            Rb.isKinematic = false;  
         }
     }
 
@@ -99,7 +104,7 @@ public class ApparelBox : MonoBehaviour, IInteractable, IGrabbable
         Material.DisableKeyword("_EMISSION");
     }
 
-    private void CheckForPlacement()
+    /*private void CheckForPlacement()
     {
         _beltPlacement = null;
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
@@ -123,5 +128,5 @@ public class ApparelBox : MonoBehaviour, IInteractable, IGrabbable
                 }
             }
         }
-    }
+    }*/
 }

@@ -33,8 +33,7 @@ public class Grab : MonoBehaviour
                     _grabbedObject = hit.collider.GetComponent<IGrabbable>();
                     if (_grabbedObject != null)
                     {
-                        _grabbedObject.Grabbed(gameObject);
-                        _holdingObject = true;
+                        SetGrabbed(hit.collider.transform);
                     }
                 }  
             }
@@ -54,5 +53,15 @@ public class Grab : MonoBehaviour
         {
             
         }
+    }
+
+    public void SetGrabbed(Transform grabbed)
+    {
+        _grabbedObject = grabbed.GetComponent<IGrabbable>();
+        _grabbedObject.Grabbed(gameObject);
+        _holdingObject = true;
+        grabbed.SetParent(transform);
+        grabbed.localRotation = Quaternion.Euler(Vector3.zero);
+        grabbed.localPosition = new Vector3(0.0f, -0.1f, 0.9f);
     }
 }

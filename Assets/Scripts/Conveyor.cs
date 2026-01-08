@@ -25,7 +25,7 @@ public class Conveyor : MonoBehaviour, IInteractable
         
     }
 
-    public void Selected(GameObject box)
+    public void Interact(GameObject box)
     {
         
     }

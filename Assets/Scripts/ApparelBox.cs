@@ -5,6 +5,7 @@ public class ApparelBox : MonoBehaviour, IInteractable, IGrabbable
 {
     public Material Material { get; set; }
     public int boxSize;
+    public GameObject apparelPrefab;
     
     private Rigidbody _rb;
     private BoxCollider _boxCollider;
@@ -32,9 +33,29 @@ public class ApparelBox : MonoBehaviour, IInteractable, IGrabbable
         
     }
 
-    public void Selected(GameObject obj)
+    public void Interact(GameObject obj)
     {
-        
+        if (_boxInfo.IsOpen)
+        {
+            if (_boxInfo.ApparelItems.Count > 0)
+            {
+                // Take out an item.
+                //Apparel apparel = _boxInfo.ApparelItems.Pop();
+                GameObject apparelObject = Instantiate(apparelPrefab, transform.position, transform.rotation);
+                apparelObject.GetComponent<ApparelBehaviour>().Apparel = _boxInfo.ApparelItems.Pop();
+                obj.GetComponent<Grab>().SetGrabbed(apparelObject.transform);
+                //GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                //cube.transform.SetParent(obj.transform);
+                //cube.transform.localRotation = Quaternion.Euler(Vector3.zero);
+                //cube.transform.localPosition = new Vector3(0.0f, -0.1f, 0.9f);
+            }
+        }
+        else
+        {
+            // WHATS IN THE BOX?!
+            // TODO: OPEN BOX
+            _boxInfo.IsOpen = true;
+        }
     }
 
     public void Deselect()
@@ -45,9 +66,9 @@ public class ApparelBox : MonoBehaviour, IInteractable, IGrabbable
     public void Grabbed(GameObject player)
     {
         _rb.isKinematic = true;
-        transform.SetParent(player.transform);
+        /*transform.SetParent(player.transform);
         transform.localRotation = Quaternion.Euler(Vector3.zero);
-        transform.localPosition = new Vector3(0.0f, -0.1f, 0.9f);
+        transform.localPosition = new Vector3(0.0f, -0.1f, 0.9f);*/
         _boxCollider.enabled = false;
     }
 

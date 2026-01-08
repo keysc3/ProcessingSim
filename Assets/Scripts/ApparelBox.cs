@@ -8,6 +8,8 @@ public class ApparelBox : GrabbableBehaviour, IInteractable
     public GameObject apparelPrefab;
     
     private ApparelBoxInfo _boxInfo;
+    private Conveyor _conveyor = null;
+    private int _slot = -1;
     
     new void Awake()
     {
@@ -61,9 +63,16 @@ public class ApparelBox : GrabbableBehaviour, IInteractable
         
     }
     
-    /*public override void Grabbed(GameObject player)
+    public override void Grabbed(GameObject player)
     {
-    }*/
+        base.Grabbed(player);
+        if (_conveyor != null)
+        { 
+            _conveyor.RemoveBox(_slot);
+            _slot = -1;
+            _conveyor = null;
+        }
+    }
 
     public override void Dropped()
     {
@@ -74,10 +83,11 @@ public class ApparelBox : GrabbableBehaviour, IInteractable
         if (beltPlacement != null)
         {
             int slot = beltPlacement.transform.GetSiblingIndex();
-            Conveyor conveyor = beltPlacement.GetComponent<Conveyor>();
-            if (!conveyor.IsOccupied(slot))
+            _conveyor = beltPlacement.GetComponent<Conveyor>();
+            if (!_conveyor.IsOccupied(slot))
             {
-                conveyor.AddBox(slot, _boxInfo);
+                _conveyor.AddBox(slot, _boxInfo);
+                _slot = slot;
                 Transform beltPlacementTransform = beltPlacement.transform;
                 transform.position = new Vector3(beltPlacementTransform.position.x, beltPlacementTransform.position.y + transform.localScale.y/2f, beltPlacementTransform.position.z);
                 transform.rotation = Quaternion.Euler(Vector3.zero);

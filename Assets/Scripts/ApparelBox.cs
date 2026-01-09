@@ -10,6 +10,13 @@ public class ApparelBox : GrabbableBehaviour, IInteractable
     private ApparelBoxInfo _boxInfo;
     private Conveyor _conveyor = null;
     private int _slot = -1;
+
+
+    public float decayRate = 2.5f;
+    public float maxValue = 10f;
+    public float openValue = 8f;
+    public float currentValue = 0f;
+    public bool isOpening = false;
     
     new void Awake()
     {
@@ -29,12 +36,13 @@ public class ApparelBox : GrabbableBehaviour, IInteractable
     // Update is called once per frame
     void Update()
     {
-        
+        OpenBox();
     }
 
     public void Interact(GameObject obj)
     {
-         Grab grabScript = obj.GetComponent<Grab>();
+        
+        Grab grabScript = obj.GetComponent<Grab>();
         if (_boxInfo.IsOpen && !grabScript.IsHoldingObject())
         {
             if (_boxInfo.ApparelItems.Count > 0)
@@ -53,8 +61,37 @@ public class ApparelBox : GrabbableBehaviour, IInteractable
         else
         {
             // WHATS IN THE BOX?!
-            // TODO: OPEN BOX
-            _boxInfo.IsOpen = true;
+            if (!isOpening)
+            {
+                currentValue = 0;
+                isOpening = true;
+            }
+        }
+    }
+
+    public void OpenBox()
+    {
+        if (isOpening)
+        {
+            currentValue -= decayRate * Time.deltaTime;
+            currentValue = Mathf.Clamp(currentValue, 0, maxValue);
+
+            if (Input.GetKeyDown(KeyCode.Space))
+            {
+                currentValue += 1f;
+                currentValue = Mathf.Clamp(currentValue, 0, maxValue);
+            }
+
+            if (Input.GetKeyDown(KeyCode.K))
+            {
+                isOpening = false;
+            }
+
+            if (currentValue >= openValue){
+                _boxInfo.IsOpen = true;
+                isOpening = false;
+            }
+            //TODO: UPDATE VISUALS
         }
     }
 

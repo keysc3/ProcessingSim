@@ -19,6 +19,7 @@ public class PlayerMovement : MonoBehaviour
     private Vector3 _currentMovement = Vector3.zero;
     private Camera _mainCamera;
     private CharacterController _characterController;
+    public bool canMove = true;
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -32,8 +33,10 @@ public class PlayerMovement : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        HandleMovement();
-        HandleRotation();
+        if(canMove){
+            HandleMovement();
+            HandleRotation();
+        }
     }
 
     private void HandleMovement()

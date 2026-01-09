@@ -5,6 +5,7 @@ public class Grab : MonoBehaviour
     private float _maxGrabDistance = 5f;
     private IGrabbable _grabbedObject;
     [SerializeField] private bool _holdingObject = false;
+    public bool canGrab = true;
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -21,7 +22,7 @@ public class Grab : MonoBehaviour
 
     private void GrabObject()
     {
-        if (Input.GetKeyDown(KeyCode.E))
+        if (Input.GetKeyDown(KeyCode.E) && canGrab)
         {
             if(!_holdingObject)
             {

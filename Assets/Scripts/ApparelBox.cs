@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -36,42 +37,43 @@ public class ApparelBox : GrabbableBehaviour, IInteractable
     // Update is called once per frame
     void Update()
     {
-        OpenBox();
+        //OpenBox();
     }
 
     public void Interact(GameObject obj)
     {
         
         Grab grabScript = obj.GetComponent<Grab>();
-        if (_boxInfo.IsOpen && !grabScript.IsHoldingObject())
+        if (!grabScript.IsHoldingObject())
         {
-            if (_boxInfo.ApparelItems.Count > 0)
+            if (_boxInfo.IsOpen && !isOpening)
             {
-                // Take out an item.
-                //Apparel apparel = _boxInfo.ApparelItems.Pop();
-                GameObject apparelObject = Instantiate(apparelPrefab, transform.position, transform.rotation);
-                apparelObject.GetComponent<ApparelBehaviour>().Apparel = _boxInfo.ApparelItems.Pop();
-                grabScript.SetGrabbed(apparelObject.transform);
-                //GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                //cube.transform.SetParent(obj.transform);
-                //cube.transform.localRotation = Quaternion.Euler(Vector3.zero);
-                //cube.transform.localPosition = new Vector3(0.0f, -0.1f, 0.9f);
+                if (_boxInfo.ApparelItems.Count > 0)
+                {
+                    // Take out an item.
+                    GameObject apparelObject = Instantiate(apparelPrefab, transform.position, transform.rotation);
+                    apparelObject.GetComponent<ApparelBehaviour>().Apparel = _boxInfo.ApparelItems.Pop();
+                    grabScript.SetGrabbed(apparelObject.transform);
+                }
             }
-        }
-        else
-        {
-            // WHATS IN THE BOX?!
-            if (!isOpening)
+            else
             {
-                currentValue = 0;
-                isOpening = true;
+                // WHATS IN THE BOX?!
+                if (!isOpening)
+                {
+                    StartCoroutine(OpenBox(obj.GetComponent<PlayerMovement>(), obj.GetComponent<Grab>()));
+                    currentValue = 0;
+                    isOpening = true;
+                }
             }
         }
     }
 
-    public void OpenBox()
+    IEnumerator OpenBox(PlayerMovement playerMovementScript, Grab grabScript)
     {
-        if (isOpening)
+        playerMovementScript.canMove = false;
+        grabScript.canGrab = false;
+        while (!Input.GetKeyDown(KeyCode.K))
         {
             currentValue -= decayRate * Time.deltaTime;
             currentValue = Mathf.Clamp(currentValue, 0, maxValue);
@@ -81,18 +83,19 @@ public class ApparelBox : GrabbableBehaviour, IInteractable
                 currentValue += 1f;
                 currentValue = Mathf.Clamp(currentValue, 0, maxValue);
             }
-
-            if (Input.GetKeyDown(KeyCode.K))
-            {
-                isOpening = false;
-            }
-
+            
             if (currentValue >= openValue){
                 _boxInfo.IsOpen = true;
-                isOpening = false;
+                break;
             }
+            
             //TODO: UPDATE VISUALS
+            yield return null;
         }
+        Debug.Log(("box opened"));
+        isOpening = false;
+        playerMovementScript.canMove = true;
+        grabScript.canGrab = true;
     }
 
     public void Deselect()
